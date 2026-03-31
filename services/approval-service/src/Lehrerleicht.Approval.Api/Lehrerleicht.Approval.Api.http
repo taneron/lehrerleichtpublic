@@ -1,0 +1,229 @@
+@host = http://localhost:5045
+@token = {{login.response.body.accessToken}}
+@schoolId = {{seed.response.body.school.id}}
+@teacherId = {{me.response.body.id}}
+
+### ========== DEV SEED ==========
+
+# @name seed
+POST {{host}}/dev/seed
+Content-Type: application/json
+
+### ========== AUTH ==========
+
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev@lehrerleicht.at",
+  "password": "Dev12345!"
+}
+
+###
+
+# @name register
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "maria.huber@lehrerleicht.at",
+  "password": "Test12345!",
+  "firstName": "Maria",
+  "lastName": "Huber",
+  "title": "Mag.",
+  "schoolId": "{{schoolId}}"
+}
+
+###
+
+# @name me
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token}}
+
+###
+
+POST {{host}}/api/auth/logout
+Authorization: Bearer {{token}}
+
+### ========== SCHOOLS ==========
+
+# @name getSchools
+GET {{host}}/api/schools
+Authorization: Bearer {{token}}
+
+###
+
+GET {{host}}/api/schools/{{schoolId}}
+Authorization: Bearer {{token}}
+
+###
+
+POST {{host}}/api/schools
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "BG/BRG Mödling",
+  "shortName": "BG-MOD",
+  "schoolCode": "MOD001",
+  "type": "AHS",
+  "street": "Untere Bachgasse 8",
+  "postalCode": "2340",
+  "city": "Mödling",
+  "state": "Niederösterreich",
+  "phone": "+43 2236 24235",
+  "email": "office@bgmoedling.at"
+}
+
+###
+
+PUT {{host}}/api/schools/{{schoolId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "phone": "+43 1 234 5678",
+  "email": "office@devschule.at",
+  "website": "https://devschule.at",
+  "defaultApprovalExpiryHours": 48
+}
+
+### ========== TEACHERS ==========
+
+GET {{host}}/api/teachers
+Authorization: Bearer {{token}}
+
+###
+
+GET {{host}}/api/teachers/{{teacherId}}
+Authorization: Bearer {{token}}
+
+###
+
+PUT {{host}}/api/teachers/{{teacherId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "Dev",
+  "lastName": "Teacher",
+  "title": "Mag.",
+  "subjects": "Mathematik, Physik",
+  "classes": "3A, 4B",
+  "preferredLanguage": "de",
+  "timezone": "Europe/Vienna"
+}
+
+### ========== APPROVALS ==========
+
+GET {{host}}/api/approvals?page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+###
+
+GET {{host}}/api/approvals?status=Pending&priority=High
+Authorization: Bearer {{token}}
+
+###
+
+GET {{host}}/api/approvals/stats
+Authorization: Bearer {{token}}
+
+###
+
+# Replace {approvalId} with an actual ID
+# GET {{host}}/api/approvals/{approvalId}
+# Authorization: Bearer {{token}}
+
+###
+
+# POST {{host}}/api/approvals/{approvalId}/approve
+# Authorization: Bearer {{token}}
+# Content-Type: application/json
+#
+# {
+#   "deviceId": "dev-macbook",
+#   "deviceType": "web",
+#   "selectedOptions": [
+#     {
+#       "optionId": "option-guid-here",
+#       "selectedValueJson": "\"confirmed\""
+#     }
+#   ]
+# }
+
+###
+
+# POST {{host}}/api/approvals/{approvalId}/reject
+# Authorization: Bearer {{token}}
+# Content-Type: application/json
+#
+# {
+#   "reason": "Schüler war nicht abwesend",
+#   "deviceId": "dev-macbook",
+#   "deviceType": "web"
+# }
+
+###
+
+# POST {{host}}/api/approvals/{approvalId}/read
+# Authorization: Bearer {{token}}
+
+### ========== ACTIONS ==========
+
+GET {{host}}/api/actions/history?page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+###
+
+# GET {{host}}/api/actions/by-student/{studentId}
+# Authorization: Bearer {{token}}
+
+### ========== NOTIFICATIONS ==========
+
+GET {{host}}/api/notifications/preferences
+Authorization: Bearer {{token}}
+
+###
+
+PUT {{host}}/api/notifications/preferences
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "pushEnabled": true,
+  "pushForHighPriority": true,
+  "pushForNormalPriority": true,
+  "pushForLowPriority": false,
+  "emailEnabled": true,
+  "emailDigestEnabled": true,
+  "emailDigestFrequency": "Daily",
+  "quietHoursEnabled": true,
+  "quietHoursStart": "20:00",
+  "quietHoursEnd": "07:00",
+  "quietHoursWeekendAllDay": true
+}
+
+###
+
+POST {{host}}/api/notifications/register-device
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fcmToken": "fake-fcm-token-for-dev-testing"
+}
+
+###
+
+DELETE {{host}}/api/notifications/unregister-device
+Authorization: Bearer {{token}}
+
+### ========== HEALTH ==========
+
+GET {{host}}/health
+
+###
+
+GET {{host}}/health/ready
